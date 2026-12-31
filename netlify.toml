@@ -1,4 +1,7 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
+  command = "mkdir -p public && cp index.html style.css app.js public/"
   publish = "public"
   functions = "netlify/functions"
 
