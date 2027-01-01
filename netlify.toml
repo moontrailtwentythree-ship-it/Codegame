@@ -1,4 +1,5 @@
 [build]
+  command = "node -e \"console.log('PulseLine 3D Build Ready')\""
   publish = "public"
   functions = "netlify/functions"
 
