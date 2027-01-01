@@ -3,78 +3,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PulseLine US — Cloud SMS Workspace</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath fill='%23fff' d='M8 10h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9l-5 4v-4H8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z'/%3E%3C/svg%3E">
+<title>PulseLine US — 3D Cloud Carrier Workspace</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath fill='%23fff' d='M8 10h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9l-5 4v-4H8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
-<!-- ==================== LOGIN GATE ==================== -->
+<!-- 3D Spatial Network Depth Canvas -->
+<canvas id="spatial-bg"></canvas>
+<div class="ambient-orb orb-1"></div>
+<div class="ambient-orb orb-2"></div>
+
+<!-- ==================== 3D LOGIN PORTAL ==================== -->
 <section id="login-view" class="login-view">
-  <div class="login-card">
-    <div class="brand-row">
-      <div class="brand-logo">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-        </svg>
+  <div class="login-stage">
+    <div class="login-card" id="login-card">
+      <div class="card-shine"></div>
+      <div class="brand-row">
+        <div class="cube-wrap" aria-hidden="true">
+          <div class="cube">
+            <span class="face front">PL</span>
+            <span class="face back">US</span>
+            <span class="face right"></span>
+            <span class="face left"></span>
+            <span class="face top"></span>
+            <span class="face bottom"></span>
+          </div>
+        </div>
+        <div>
+          <h1>PulseLine <span>US</span></h1>
+          <p>3D Spatial Carrier SMS Gateway</p>
+        </div>
       </div>
-      <div>
-        <h1>PulseLine <span>US</span></h1>
-        <p>Enterprise US Carrier SMS Portal</p>
+
+      <form id="login-form" class="login-form" autocomplete="off">
+        <label>
+          <span>Authorized Account ID</span>
+          <div class="input-3d">
+            <input id="login-id" type="text" placeholder="e.g. PL-0001" required>
+          </div>
+        </label>
+        <label>
+          <span>Security Key / Password</span>
+          <div class="input-3d">
+            <input id="login-pass" type="password" placeholder="Enter assigned password" required>
+          </div>
+        </label>
+        <p id="login-err" class="login-err" hidden></p>
+        <button type="submit" id="login-btn" class="btn-3d">
+          <span>Enter Carrier Workspace</span>
+        </button>
+      </form>
+
+      <div class="login-foot">
+        <span class="dot-live"></span> US Tier-1 SIP &amp; SMS Trunk Connected
       </div>
-    </div>
-
-    <form id="login-form" class="login-form" autocomplete="off">
-      <label>
-        <span>Assigned Account ID</span>
-        <input id="login-id" type="text" placeholder="e.g. PL-0001" required>
-      </label>
-      <label>
-        <span>Password</span>
-        <input id="login-pass" type="password" placeholder="Enter account password" required>
-      </label>
-      <p id="login-err" class="login-err" hidden></p>
-      <button type="submit" id="login-btn" class="primary-btn">Sign In to Workspace</button>
-    </form>
-
-    <div class="login-foot">
-      <span class="dot-live"></span> US SIP &amp; SMS Gateway Online • Authorized IDs Only
     </div>
   </div>
 </section>
 
-<!-- ==================== 3-PANEL WORKSPACE ==================== -->
+<!-- ==================== 3D SPATIAL 3-PANEL WORKSPACE ==================== -->
 <div id="app-view" class="workspace" hidden>
 
   <!-- PANEL 1 (LEFT): MY US NUMBERS (FROM) — MAX 10 PERMANENT -->
   <aside class="panel panel-left">
     <header class="left-header">
       <div class="brand-mini">
-        <span class="logo-dot">PL</span>
+        <div class="mini-prism">PL</div>
         <div>
           <strong>PulseLine US</strong>
           <small id="acct-badge">PL-0001</small>
         </div>
       </div>
       <div class="head-actions">
-        <button id="admin-open-btn" class="ghost-btn" type="button" hidden title="Admin Settings">Admin</button>
-        <button id="logout-btn" class="ghost-btn" type="button" title="Sign Out">Logout</button>
+        <button id="admin-open-btn" class="glass-pill" type="button" hidden title="Supervisor Settings">Admin</button>
+        <button id="logout-btn" class="glass-pill" type="button" title="Sign Out">Exit</button>
       </div>
     </header>
 
-    <div class="quota-box">
+    <div class="quota-card-3d">
       <div class="quota-top">
-        <span>Allocated US Lines</span>
+        <span>Permanent US Lines</span>
         <strong id="quota-label">0 / 10</strong>
       </div>
-      <div class="quota-bar"><div id="quota-fill" class="quota-fill"></div></div>
-      <button id="gen-num-btn" class="gen-btn" type="button">
+      <div class="quota-tube"><div id="quota-fill" class="quota-fill"></div></div>
+      <button id="gen-num-btn" class="btn-3d btn-3d-sm" type="button">
         <span>+ Generate US Number</span>
       </button>
-      <p class="quota-note">Maximum 10 permanent US lines per account.</p>
+      <p class="quota-note">Locked permanently to your ID (10 max).</p>
     </div>
 
     <div class="list-label">MY SENDER LINES (FROM)</div>
@@ -85,33 +104,36 @@
   <section class="panel panel-mid">
     <header class="mid-header">
       <div>
-        <h2>Conversations</h2>
+        <h2>Active Threads</h2>
         <small id="active-from-sub">Select or generate a US line</small>
       </div>
-      <button id="new-msg-btn" class="new-btn" type="button">+ New SMS</button>
+      <button id="new-msg-btn" class="btn-3d btn-3d-cyan" type="button">+ New SMS</button>
     </header>
 
     <div class="search-wrap">
-      <input id="thread-search" type="search" placeholder="Search US number or message...">
+      <div class="input-3d input-3d-sm">
+        <input id="thread-search" type="search" placeholder="Filter by +1 number or text...">
+      </div>
     </div>
 
     <div id="threads-list" class="threads-list">
-      <div class="empty-mid">No conversations on this line yet.<br>Click <b>+ New SMS</b> to message a US number.</div>
+      <div class="empty-mid">No conversations on this line yet.<br>Click <b>+ New SMS</b> to text any US number.</div>
     </div>
   </section>
 
-  <!-- PANEL 3 (RIGHT): FROM / TO BAR + LIVE SMS CONVERSATION -->
+  <!-- PANEL 3 (RIGHT): FROM / TO BAR + LIVE 3D SMS STREAM -->
   <main class="panel panel-right">
     <header class="right-header">
       <div class="route-bar">
-        <div class="route-field">
+        <div class="route-capsule">
           <span class="route-tag">From</span>
           <select id="from-select" aria-label="From US Number"></select>
         </div>
-        <span class="route-arrow">→</span>
-        <div class="route-field route-to">
+        <div class="route-bridge"><span>⟶</span></div>
+        <div class="route-capsule route-to">
           <span class="route-tag to-tag">To</span>
           <input id="to-input" type="tel" placeholder="+1 (212) 482-9104 — Enter any 10-digit US number" autocomplete="off">
+          <button id="rand-target-btn" class="mini-chip" type="button" title="Fill a random US number">🎲 Random US</button>
           <span id="to-city-badge" class="city-pill" hidden></span>
         </div>
       </div>
@@ -119,20 +141,22 @@
 
     <div id="chat-stream" class="chat-stream">
       <div class="empty-chat">
-        <div class="empty-icon">💬</div>
-        <h3>Direct US Carrier Messaging</h3>
-        <p>Generate or pick a <b>From</b> number on the left, enter any US <b>To</b> number above, and send your message.</p>
+        <div class="holo-orb">💬</div>
+        <h3>3D Carrier SMS Stream</h3>
+        <p>Pick a <b>From</b> line on the left, enter any 10-digit US <b>To</b> number above (or click <b>🎲 Random US</b>), and send your message.</p>
       </div>
     </div>
 
     <div id="typing-bar" class="typing-bar" hidden>
       <span class="typing-dots"><i></i><i></i><i></i></span>
-      <span>Incoming SMS activity...</span>
+      <span>Recipient is typing an SMS...</span>
     </div>
 
     <form id="send-form" class="composer" autocomplete="off">
-      <input id="msg-input" type="text" placeholder="Write a message (e.g. Hi, how is your day going?)..." maxlength="1000">
-      <button type="submit" id="send-btn" class="send-btn">Send SMS</button>
+      <div class="input-3d composer-box">
+        <input id="msg-input" type="text" placeholder="Type message (e.g. Hi, how is your day going?)..." maxlength="1000">
+      </div>
+      <button type="submit" id="send-btn" class="btn-3d send-3d">Send SMS  ➤</button>
     </form>
   </main>
 
@@ -144,30 +168,30 @@
     <header class="modal-head">
       <div>
         <h2>Master Supervisor Console</h2>
-        <small id="admin-storage-badge">Storage: Local</small>
+        <small id="admin-storage-badge">Storage: Checking...</small>
       </div>
-      <button id="admin-close-btn" class="ghost-btn" type="button">✕ Close</button>
+      <button id="admin-close-btn" class="glass-pill" type="button">✕ Close</button>
     </header>
 
     <div class="admin-grid">
       <div class="admin-box">
         <h3>Reply Timing Workflow</h3>
-        <p>Control how fast US numbers respond to outbound messages.</p>
+        <p>Control how fast US numbers reply to outbound messages.</p>
         <select id="admin-timing">
-          <option value="human">Real Human Workflow (1m, 5m, 15-20m natural delays)</option>
-          <option value="fast">Quick Test Mode (4s – 11s fast replies)</option>
+          <option value="human">Real Human Workflow (12-28s first, then 1m / 5m / 15-20m)</option>
+          <option value="fast">Quick Test Mode (4s – 9s fast replies)</option>
         </select>
       </div>
 
       <div class="admin-box">
-        <h3>Gemini API Key (Optional Upgrade)</h3>
-        <p>Built-in US persona engine works automatically. Paste a free Google Gemini API key for unlimited LLM variety.</p>
+        <h3>Gemini API Key (Optional)</h3>
+        <p>Built-in US persona engine works automatically. Add a Gemini key anytime for extended variety.</p>
         <input id="admin-gemini" type="password" placeholder="Paste AIza... Gemini API Key (optional)">
       </div>
     </div>
 
     <div class="admin-save-row">
-      <button id="admin-save-btn" class="primary-btn" type="button">Save Configuration</button>
+      <button id="admin-save-btn" class="btn-3d btn-3d-sm" type="button">Save Configuration</button>
       <span id="admin-save-msg" class="save-msg"></span>
     </div>
 

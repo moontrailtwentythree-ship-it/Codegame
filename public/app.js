@@ -3,6 +3,93 @@
 
 const $ = s => document.querySelector(s);
 
+/* =====================================================================
+   3D SPATIAL CONSTELLATION CANVAS + 3D CARD PARALLAX
+   ===================================================================== */
+(() => {
+  const canvas = $('#spatial-bg');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W = innerWidth, H = innerHeight;
+  let mx = 0, my = 0, tx = 0, ty = 0;
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  const N = 58;
+  const nodes = Array.from({ length: N }, () => ({
+    x: (Math.random() - 0.5) * 1600,
+    y: (Math.random() - 0.5) * 1000,
+    z: Math.random() * 900 + 100,
+    vz: -(0.35 + Math.random() * 0.55),
+    hue: Math.random() < 0.5 ? 199 : 238
+  }));
+
+  const loginCard = $('#login-card');
+  addEventListener('pointermove', e => {
+    mx = (e.clientX / W - 0.5) * 2;
+    my = (e.clientY / H - 0.5) * 2;
+    if (loginCard && !$('#login-view').hidden) {
+      loginCard.style.transform = `rotateY(${(mx * 7).toFixed(2)}deg) rotateX(${(-my * 6).toFixed(2)}deg)`;
+    }
+  });
+
+  function draw() {
+    tx += (mx - tx) * 0.05;
+    ty += (my - ty) * 0.05;
+    ctx.clearRect(0, 0, W, H);
+
+    const pts = [];
+    for (const n of nodes) {
+      n.z += n.vz;
+      if (n.z < 80) {
+        n.z = 980;
+        n.x = (Math.random() - 0.5) * 1600;
+        n.y = (Math.random() - 0.5) * 1000;
+      }
+      const f = 520 / n.z;
+      const sx = W / 2 + (n.x - tx * 90) * f;
+      const sy = H / 2 + (n.y - ty * 60) * f;
+      const r = Math.max(0.8, 2.7 * f);
+      const alpha = Math.min(0.85, (1 - n.z / 1000) * 0.9);
+      pts.push({ sx, sy, alpha, r, hue: n.hue });
+
+      ctx.beginPath();
+      ctx.fillStyle = `hsla(${n.hue}, 92%, 72%, ${alpha})`;
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const dx = pts[i].sx - pts[j].sx;
+        const dy = pts[i].sy - pts[j].sy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 135) {
+          const a = (1 - dist / 135) * 0.16 * Math.min(pts[i].alpha, pts[j].alpha);
+          ctx.strokeStyle = `rgba(125, 211, 252, ${a})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pts[i].sx, pts[i].sy);
+          ctx.lineTo(pts[j].sx, pts[j].sy);
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* =====================================================================
+   CARRIER MESSAGING CLIENT + SERVERLESS SNAPSHOT CONTINUITY
+   ===================================================================== */
 let token = localStorage.getItem('pl_token') || '';
 let currentUser = null;
 let myNumbers = [];
@@ -14,9 +101,18 @@ let pollTimer = null;
 let adminAccountsCache = [];
 let adminNumbersCache = [];
 
+const SAMPLE_AREAS = ['212','646','310','415','312','713','214','512','305','404','206','303','602','702','617'];
+
+function snapKey() {
+  return currentUser ? `pl_snap_${currentUser.username}` : 'pl_snap_default';
+}
+
 async function api(path, method = 'GET', body = null) {
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
+  const savedSnap = localStorage.getItem(snapKey());
+  if (savedSnap) headers['X-PL-Snap'] = savedSnap;
+
   const res = await fetch(`/api${path}`, {
     method,
     headers,
@@ -26,6 +122,10 @@ async function api(path, method = 'GET', body = null) {
   if (!res.ok) {
     if (res.status === 401 && path !== '/login') logout();
     throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  if (data && data.snap) {
+    const uKey = data.user?.username ? `pl_snap_${data.user.username}` : snapKey();
+    try { localStorage.setItem(uKey, data.snap); } catch (_) {}
   }
   return data;
 }
@@ -47,7 +147,13 @@ function formatTypedUS(val) {
   return val;
 }
 
-// Subtle incoming SMS chime
+function makeRandomTargetUS() {
+  const area = SAMPLE_AREAS[Math.floor(Math.random() * SAMPLE_AREAS.length)];
+  const exch = String(200 + Math.floor(Math.random() * 790));
+  const line = String(1000 + Math.floor(Math.random() * 8999));
+  return `+1 (${area}) ${exch}-${line}`;
+}
+
 function playIncomingTone() {
   try {
     const ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -56,10 +162,10 @@ function playIncomingTone() {
     o.type = 'sine';
     o.frequency.setValueAtTime(880, ac.currentTime);
     o.frequency.setValueAtTime(1175, ac.currentTime + 0.09);
-    g.gain.setValueAtTime(0.06, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.28);
+    g.gain.setValueAtTime(0.07, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.3);
     o.connect(g); g.connect(ac.destination);
-    o.start(); o.stop(ac.currentTime + 0.3);
+    o.start(); o.stop(ac.currentTime + 0.32);
   } catch (_) {}
 }
 
@@ -69,12 +175,13 @@ $('#login-form').addEventListener('submit', async e => {
   const errEl = $('#login-err'), btn = $('#login-btn');
   errEl.hidden = true;
   btn.disabled = true;
-  btn.textContent = 'Authenticating...';
+  btn.querySelector('span').textContent = 'Connecting Trunk...';
   try {
     const username = $('#login-id').value.trim();
     const password = $('#login-pass').value.trim();
     const data = await api('/login', 'POST', { username, password });
     token = data.token;
+    currentUser = data.user;
     localStorage.setItem('pl_token', token);
     await bootWorkspace();
   } catch (err) {
@@ -82,7 +189,7 @@ $('#login-form').addEventListener('submit', async e => {
     errEl.hidden = false;
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Sign In to Workspace';
+    btn.querySelector('span').textContent = 'Enter Carrier Workspace';
   }
 });
 
@@ -119,7 +226,7 @@ async function bootWorkspace() {
   else renderThreads();
 
   clearInterval(pollTimer);
-  pollTimer = setInterval(backgroundSync, 3200);
+  pollTimer = setInterval(backgroundSync, 2600);
 }
 
 /* ==================== PANEL 1: LEFT NUMBERS ==================== */
@@ -225,7 +332,7 @@ function renderThreads() {
     : threads;
 
   if (!filtered.length) {
-    wrap.innerHTML = `<div class="empty-mid">${selectedFrom ? 'No conversations on this line yet.<br>Enter a US <b>To</b> number on the right to start texting.' : 'Generate a US line on the left first.'}</div>`;
+    wrap.innerHTML = `<div class="empty-mid">${selectedFrom ? 'No conversations on this line yet.<br>Enter a US <b>To</b> number on the right (or click <b>🎲 Random US</b>) to start texting.' : 'Generate a US line on the left first.'}</div>`;
     return;
   }
 
@@ -263,14 +370,24 @@ $('#new-msg-btn').addEventListener('click', () => {
   toEl.focus();
 });
 
+$('#rand-target-btn').addEventListener('click', () => {
+  activeThreadId = '';
+  lastMsgCount = 0;
+  renderThreads();
+  renderEmptyChat();
+  $('#to-input').value = makeRandomTargetUS();
+  $('#to-city-badge').hidden = true;
+  $('#msg-input').focus();
+});
+
 /* ==================== PANEL 3: RIGHT CHAT ==================== */
 function renderEmptyChat() {
   $('#typing-bar').hidden = true;
   $('#chat-stream').innerHTML = `
     <div class="empty-chat">
-      <div class="empty-icon">💬</div>
-      <h3>New Outbound US SMS</h3>
-      <p>Enter any 10-digit US phone number in the <b>To</b> field above and send your message below.</p>
+      <div class="holo-orb">💬</div>
+      <h3>3D Carrier SMS Stream</h3>
+      <p>Enter any 10-digit US phone number in the <b>To</b> field above (or tap <b>🎲 Random US</b>) and send your message below.</p>
     </div>
   `;
 }
@@ -388,7 +505,7 @@ $('#admin-open-btn').addEventListener('click', async () => {
   adminAccountsCache = data.accounts || [];
   adminNumbersCache = data.numbers || [];
   $('#admin-timing').value = data.settings.timingMode || 'human';
-  $('#admin-storage-badge').textContent = `Database: ${data.settings.storageMode === 'supabase' ? 'Supabase Cloud (Permanent)' : 'Local Persistent JSON'} • Gemini Key: ${data.settings.hasGeminiKey ? 'Connected' : 'Built-in US Engine'}`;
+  $('#admin-storage-badge').textContent = `Database: ${data.settings.storageMode === 'supabase' ? 'Supabase Cloud (Connected)' : 'Resilient Sync Active'} • AI: ${data.settings.hasGeminiKey ? 'Gemini Connected' : 'Built-in US Persona Engine'}`;
   renderAdminAccounts();
 });
 
@@ -408,7 +525,7 @@ function renderAdminAccounts() {
         <code>${esc(a.username)}</code>
         <span>Pass: <b>${esc(a.password)}</b></span>
         <span>Lines: ${used} / 10</span>
-        <button class="ghost-btn" type="button" onclick="navigator.clipboard.writeText('${a.username} | ${a.password}')">Copy</button>
+        <button class="glass-pill" type="button" onclick="navigator.clipboard.writeText('${a.username} | ${a.password}')">Copy</button>
       </div>
     `;
   }).join('');
