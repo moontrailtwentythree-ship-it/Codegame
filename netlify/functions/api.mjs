@@ -43,3 +43,8 @@ export default async (request) => {
   await handleApiRequest(fakeReq, fakeRes, urlObj);
   return new Response(respBody, { status: statusCode, headers: respHeaders });
 };
+
+export const config = {
+  path: '/api/*'
+};
+
